@@ -147,7 +147,17 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
 @media(min-width:900px){.fixed-cta{display:none}body{padding-bottom:0}}
 .rsv-selection{margin-top:24px;padding:12px 14px;border:1px solid var(--linec);background:#faf9f6;font-size:13px;line-height:1.9;letter-spacing:.02em}.tchip{min-height:44px}.rsv-field input,.rsv-field textarea{scroll-margin-top:100px}
 .form-error{margin-top:20px;padding:14px;border:1px solid #9b4034;color:#743228;background:#fff8f6;font-size:13px;line-height:1.9}.form-error a{text-decoration:underline;color:inherit}
-.rsv-weeks{display:grid;gap:18px}.rsv-week{min-width:0;border-bottom:1px solid var(--linec);padding-bottom:14px}.rsv-week summary{cursor:pointer;padding:9px 0;min-height:44px}.rsv-week[open] summary{margin-bottom:8px}.rsv-week-title{font-size:14px;font-weight:500;line-height:1.8;margin:0 0 9px;letter-spacing:.04em}.rsv-week .date-scroll{display:grid;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;padding:0}.rsv-week .date-chip{min-width:0;width:100%;min-height:78px;padding:10px 6px}.date-chip span{display:block}.date-chip:focus-visible{outline:3px solid #555;outline-offset:3px}.rsv-week .date-chip .n{font-size:11px}.rsv-week .date-chip.on{outline:2px solid var(--ink);outline-offset:2px}@media(max-width:560px){.rsv-week .date-scroll{grid-template-columns:repeat(3,minmax(0,1fr))}.rsv-week .date-chip .d{font-size:18px}}</style>
+.rsv-weeks{display:grid;gap:18px}.rsv-week{min-width:0;border-bottom:1px solid var(--linec);padding-bottom:14px}.rsv-week summary{cursor:pointer;padding:9px 0;min-height:44px}.rsv-week[open] summary{margin-bottom:8px}.rsv-week-title{font-size:14px;font-weight:500;line-height:1.8;margin:0 0 9px;letter-spacing:.04em}.rsv-week .date-scroll{display:grid;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;padding:0}.rsv-week .date-chip{min-width:0;width:100%;min-height:78px;padding:10px 6px}.date-chip span{display:block}.date-chip:focus-visible{outline:3px solid #555;outline-offset:3px}.rsv-week .date-chip .n{font-size:11px}.rsv-week .date-chip.on{outline:2px solid var(--ink);outline-offset:2px}@media(max-width:560px){.rsv-week .date-scroll{grid-template-columns:repeat(3,minmax(0,1fr))}.rsv-week .date-chip .d{font-size:18px}}
+/* Decorative emoji + CSS only: no image request or delay to availability. */
+.booking-loader{display:grid;justify-items:center;gap:12px;padding:12px 0;color:var(--gray)}
+.booking-loader-track{position:relative;display:block;width:112px;height:48px;overflow:hidden;contain:paint}
+.booking-loader-dog{position:absolute;left:36px;bottom:7px;display:block;font-size:36px;line-height:1;transform:scaleX(-1);animation:booking-dog-run .38s ease-in-out infinite}
+.booking-loader-ground{position:absolute;left:0;right:-24px;bottom:3px;height:2px;background:repeating-linear-gradient(90deg,#c9c7c1 0 8px,transparent 8px 18px);animation:booking-ground .6s linear infinite}
+.booking-loader-copy{font-size:14px;line-height:1.8;letter-spacing:.02em}
+@keyframes booking-dog-run{0%,100%{transform:translateY(0) scaleX(-1) rotate(-4deg)}50%{transform:translateY(-5px) scaleX(-1) rotate(3deg)}}
+@keyframes booking-ground{to{transform:translateX(-18px)}}
+@media(prefers-reduced-motion:reduce){.booking-loader-dog,.booking-loader-ground{animation:none}}
+</style>
 <script src="/inquiry-attribution.js?v=20261017" defer></script>
 <link rel="stylesheet" href="booking-flow.css?v=20261122recovery">
 </head>
@@ -165,7 +175,7 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
 
 <div class="wrap">
   <div class="reserve-box">
-    <div id="rsv-app"><div class="rsv-msg">空き状況を確認しています…</div></div>
+    <div id="rsv-app"><div class="booking-loader" role="status" aria-live="polite"><span class="booking-loader-track" aria-hidden="true"><span class="booking-loader-ground"></span><span class="booking-loader-dog">🐕</span></span><span class="booking-loader-copy">空き状況を確認しています…</span></div></div>
 
     <!-- 合う日時がないとき。rsvRender で時間の枠の下へ動かす。
          作り直すと入力が消えるので、ここに1回だけ置いて node ごと移す -->
@@ -421,10 +431,16 @@ let slotFromUrl=(new URLSearchParams(location.search)).get('slot');
 // Shared verbatim by the home and reservation page. Read-only requests retry once;
 // reservation/contact POSTs are never retried automatically.
 let rsvLoading=false,rsvHasSnapshot=false,rsvNear=true;
+function rsvLoadingMotion(){
+  const track=document.createElement('span');track.className='booking-loader-track';track.setAttribute('aria-hidden','true');
+  const ground=document.createElement('span');ground.className='booking-loader-ground';
+  const dog=document.createElement('span');dog.className='booking-loader-dog';dog.textContent='🐕';
+  track.append(ground,dog);return track;
+}
 function rsvLoadNotice(kind,message){
   let box=document.getElementById('rsv-load-status');
   if(!box){box=document.createElement('div');box.id='rsv-load-status';box.className='booking-load-status';box.setAttribute('role','status');box.setAttribute('aria-live','polite');rsvApp.before(box);}
-  box.replaceChildren();const p=document.createElement('p');p.textContent=message;box.append(p);
+  box.replaceChildren();if(kind==='loading'||kind==='slow')box.append(rsvLoadingMotion());const p=document.createElement('p');p.textContent=message;box.append(p);
   const actions=document.createElement('div');actions.className='booking-load-actions';
   function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);actions.append(b);return b;}
   if(kind!=='ready'){

@@ -40,6 +40,16 @@
 .form-error{margin-top:20px;padding:14px;border:1px solid #9b4034;color:#743228;background:#fff8f6;font-size:13px;line-height:1.9}.form-error a{text-decoration:underline;color:inherit}
 
 
+
+/* Decorative emoji + CSS only: no image request or delay to availability. */
+.booking-loader{display:grid;justify-items:center;gap:12px;padding:12px 0;color:var(--gray)}
+.booking-loader-track{position:relative;display:block;width:112px;height:48px;overflow:hidden;contain:paint}
+.booking-loader-dog{position:absolute;left:36px;bottom:7px;display:block;font-size:36px;line-height:1;transform:scaleX(-1);animation:booking-dog-run .38s ease-in-out infinite}
+.booking-loader-ground{position:absolute;left:0;right:-24px;bottom:3px;height:2px;background:repeating-linear-gradient(90deg,#c9c7c1 0 8px,transparent 8px 18px);animation:booking-ground .6s linear infinite}
+.booking-loader-copy{font-size:14px;line-height:1.8;letter-spacing:.02em}
+@keyframes booking-dog-run{0%,100%{transform:translateY(0) scaleX(-1) rotate(-4deg)}50%{transform:translateY(-5px) scaleX(-1) rotate(3deg)}}
+@keyframes booking-ground{to{transform:translateX(-18px)}}
+@media(prefers-reduced-motion:reduce){.booking-loader-dog,.booking-loader-ground{animation:none}}
 </style></noscript>
 <style>
 :root{
@@ -1745,7 +1755,7 @@ else setupLifeBand();
     <p class="reserve-lead"><span class="nb">土地・予算・間取りを、</span><span class="nb">来店・オンラインで。</span></p>
     <div class="reserve-box fade">
       <div id="rsv-app" data-load-on-view>
-        <div class="rsv-msg">空き状況を確認しています…</div>
+        <div class="booking-loader" role="status" aria-live="polite"><span class="booking-loader-track" aria-hidden="true"><span class="booking-loader-ground"></span><span class="booking-loader-dog">🐕</span></span><span class="booking-loader-copy">空き状況を確認しています…</span></div>
       </div>
     <div class="alt-box" id="kouho" hidden>
       <p><b>合う日時がないとき</b>は、<br>ご希望の日をお送りください。<br>ご連絡して日時を調整いたします。</p>
@@ -2037,10 +2047,16 @@ let slotFromUrl=(new URLSearchParams(location.search)).get('slot');
 // Shared verbatim by the home and reservation page. Read-only requests retry once;
 // reservation/contact POSTs are never retried automatically.
 let rsvLoading=false,rsvHasSnapshot=false,rsvNear=true;
+function rsvLoadingMotion(){
+  const track=document.createElement('span');track.className='booking-loader-track';track.setAttribute('aria-hidden','true');
+  const ground=document.createElement('span');ground.className='booking-loader-ground';
+  const dog=document.createElement('span');dog.className='booking-loader-dog';dog.textContent='🐕';
+  track.append(ground,dog);return track;
+}
 function rsvLoadNotice(kind,message){
   let box=document.getElementById('rsv-load-status');
   if(!box){box=document.createElement('div');box.id='rsv-load-status';box.className='booking-load-status';box.setAttribute('role','status');box.setAttribute('aria-live','polite');rsvApp.before(box);}
-  box.replaceChildren();const p=document.createElement('p');p.textContent=message;box.append(p);
+  box.replaceChildren();if(kind==='loading'||kind==='slow')box.append(rsvLoadingMotion());const p=document.createElement('p');p.textContent=message;box.append(p);
   const actions=document.createElement('div');actions.className='booking-load-actions';
   function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);actions.append(b);return b;}
   if(kind!=='ready'){
