@@ -218,7 +218,16 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
 const SHIBAGRAM_API='https://shibagram.onrender.com';
 let rsvSubmitting=false;
 const rsvTracked=new Set();
-function rsvTrack(step,detail={}){if(window.gtag)window.gtag('event','reserve_'+step,{page_path:location.pathname,...detail});}
+function rsvTrack(step,detail={}){
+  if(!window.gtag)return;
+  const data={page_path:location.pathname,...detail};
+  if(detail.load_reason){
+    const safe=value=>String(value||'none').replace(/[^a-z0-9_]/gi,'_').slice(0,48);
+    data.event_category='booking_load';
+    data.event_label=[safe(detail.load_reason),'http_'+(Number(detail.http_status)||0),safe(detail.server_code),safe(detail.load_context)].join('|');
+  }
+  window.gtag('event','reserve_'+step,data);
+}
 function rsvTrackOnce(step,detail={}){if(!rsvTracked.has(step)){rsvTracked.add(step);rsvTrack(step,detail);}}
 function showCandidate(){const box=document.getElementById('kouho');if(box){box.hidden=false;rsvApp.after(box);}}
 
@@ -411,7 +420,7 @@ function rsvFormDirty(){
 let slotFromUrl=(new URLSearchParams(location.search)).get('slot');
 // Shared verbatim by the home and reservation page. Read-only requests retry once;
 // reservation/contact POSTs are never retried automatically.
-let rsvLoading=false,rsvHasSnapshot=false;
+let rsvLoading=false,rsvHasSnapshot=false,rsvNear=true;
 function rsvLoadNotice(kind,message){
   let box=document.getElementById('rsv-load-status');
   if(!box){box=document.createElement('div');box.id='rsv-load-status';box.className='booking-load-status';box.setAttribute('role','status');box.setAttribute('aria-live','polite');rsvApp.before(box);}
@@ -436,7 +445,7 @@ async function rsvFetchSlots(){
   let timer;
   try{
     const request=(async()=>{const r=await fetch(SHIBAGRAM_API+'/api/public/slots?type=visit&includeFull=1',{cache:'no-store',...(controller?{signal:controller.signal}:{})});
-      if(!r.ok){const e=new Error('slots_http');e.kind='http';e.status=r.status;throw e;}
+      if(!r.ok){const e=new Error('slots_http');e.kind='http';e.status=r.status;e.serverCode=r.headers.get('X-Booking-Error')||'unknown';e.requestId=r.headers.get('X-Request-Id')||'';throw e;}
       let data;try{data=await r.json();}catch{const e=new Error('slots_json');e.kind='invalid_json';throw e;}
       if(!data||!Array.isArray(data.slots)||data.slots.some(s=>!s||typeof s.id!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!/^\d{2}:\d{2}$/.test(s.startTime)||!/^\d{2}:\d{2}$/.test(s.endTime)||!['open','full'].includes(s.status))){const e=new Error('slots_invalid');e.kind='invalid_data';throw e;}return data.slots;
     })();
@@ -446,7 +455,7 @@ async function rsvFetchSlots(){
   }finally{clearTimeout(timer);}
 }
 async function rsvLoad(){
-  if(rsvSubmitting||rsvDone||rsvLoading||document.hidden)return;
+  if(rsvSubmitting||rsvDone||rsvLoading||document.hidden||!rsvNear)return;
   rsvLoading=true;
   const started=Date.now();let attempts=0,lastError;
   const existingNotice=document.getElementById('rsv-load-status');if(existingNotice)rsvLoadNotice('loading','空き状況を確認しています。希望日の入力もご利用いただけます。');
@@ -455,18 +464,18 @@ async function rsvLoad(){
     let slots;
     for(attempts=1;attempts<=2;attempts++){
       try{slots=await rsvFetchSlots();break;}
-      catch(e){lastError=e;rsvTrackOnce('slots_error',{load_reason:e.kind||'network',http_status:e.status||0,attempt:attempts});if(attempts===2)throw e;if(rsvSubmitting||rsvDone)return;rsvTrack('slots_retry');await new Promise(resolve=>setTimeout(resolve,500));}
+      catch(e){lastError=e;rsvTrackOnce('slots_error',{load_reason:e.kind||'network',http_status:e.status||0,server_code:e.serverCode||'',load_context:rsvHasSnapshot?'refresh':'initial',attempt:attempts});if(attempts===2)throw e;if(rsvSubmitting||rsvDone)return;rsvTrack('slots_retry');await new Promise(resolve=>setTimeout(resolve,500));}
     }
     if(rsvSubmitting||rsvDone)return;
     rsvSlots=slots;rsvHasSnapshot=true;rsvApp.classList.remove('short');
-    rsvTrackOnce('slots_loaded');if(lastError)rsvTrack('slots_recovered',{load_reason:lastError.kind||'network',attempt:attempts,elapsed_ms:Date.now()-started});
+    rsvTrackOnce('slots_loaded');if(lastError)rsvTrack('slots_recovered',{load_reason:lastError.kind||'network',http_status:lastError.status||0,server_code:lastError.serverCode||'',load_context:'recovered',attempt:attempts,elapsed_ms:Date.now()-started});
     if(slotFromUrl){const t=rsvSlots.find(s=>s.id===slotFromUrl&&s.status!=='full');if(t){rsvDate=t.date;rsvSlot=t.id;}slotFromUrl=null;}
     if(rsvSlot&&!rsvSlots.some(s=>s.id===rsvSlot&&s.status!=='full')){rsvSlot=null;rsvRender();}
     else if(!rsvFormDirty())rsvRender();
     const manualOpen=document.getElementById('kouho-in')?.classList.contains('open');
     if(manualOpen&&!document.getElementById('rsv-form')){rsvApp.replaceChildren();rsvApp.classList.add('short');rsvLoadNotice('ready','空き状況を確認できました。入力中の希望日も、そのまま送れます。');}
     else document.getElementById('rsv-load-status')?.remove();
-  }catch(e){if(!rsvDone){rsvTrackOnce('slots_unavailable',{load_reason:e.kind||'network',http_status:e.status||0,elapsed_ms:Date.now()-started});if(!rsvHasSnapshot)rsvFallback();else rsvLoadNotice('error','空き状況を再確認できませんでした。選択した日時と入力内容は残っています。');}}
+  }catch(e){if(!rsvDone){rsvTrackOnce('slots_unavailable',{load_reason:e.kind||'network',http_status:e.status||0,server_code:e.serverCode||'',load_context:rsvHasSnapshot?'refresh':'initial',elapsed_ms:Date.now()-started});if(!rsvHasSnapshot)rsvFallback();else rsvLoadNotice('error','空き状況を再確認できませんでした。選択した日時と入力内容は残っています。');}}
   finally{clearTimeout(slow);rsvLoading=false;document.querySelectorAll('#rsv-load-status button').forEach(b=>{if(b.textContent==='空きを確認中…'){b.disabled=false;b.textContent='空きを再読み込み';}});}
 }
 
@@ -511,6 +520,12 @@ async function rsvLoad(){
   });
 })();
 
+// The long home page must not poll the booking API before its calendar is near view.
+rsvNear=!rsvApp.hasAttribute('data-load-on-view')||typeof IntersectionObserver!=='function'||!!slotFromUrl;
+if(!rsvNear){
+  const observer=new IntersectionObserver(entries=>{rsvNear=entries.some(entry=>entry.isIntersecting);if(rsvNear)rsvLoad();},{rootMargin:'600px 0px'});
+  observer.observe(rsvApp.closest('section')||rsvApp);
+}
 rsvLoad();setInterval(rsvLoad,60000);window.addEventListener('online',()=>{if(!rsvDone&&!rsvHasSnapshot){rsvTrack('slots_online_retry');rsvLoad();}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!rsvHasSnapshot)rsvLoad();});
 </script>
 <script src="site.js?v=20260915a" defer></script>
