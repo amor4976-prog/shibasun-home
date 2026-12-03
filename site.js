@@ -307,7 +307,7 @@ const NO_DOC = ['catalog.html', 'reserve.html', 'reserve-after.html', 'after.htm
     NAV.map(p => `<a href="${clean(p.href)}" class="${cur(p.href)}"><span class="nj">${p.label}</span><span class="ne">${p.en}</span></a>`).join('') +
     `<div class="nav-cv">` + NAV_CV.map(p => `<a href="${clean(p.href)}" class="${cur(p.href)}">${p.label}</a>`).join('') + `</div>` +
     `<div class="nav-sub-h">そのほか</div>` +
-    `<div class="nav-sub">` + NAV_SUB.map(p => `<a href="${clean(p.href)}" class="${cur(p.href)}">${p.label}</a>`).join('') + `</div>` +
+    `<div class="nav-sub">` + NAV_SUB.filter(p => here !== 'index.html' || !['nara.html', 'nara-shi.html'].includes(p.href)).map(p => `<a href="${clean(p.href)}" class="${cur(p.href)}">${p.label}</a>`).join('') + `</div>` +
     `<a class="nav-tel" href="tel:${TEL}">${TEL_DISP}<small>受付 9:00-18:00（水曜定休）</small></a></div>`;
   document.body.appendChild(ov);
 
