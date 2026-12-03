@@ -85,6 +85,20 @@ header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify
 .catalog-links{display:grid;gap:8px;margin:18px auto 0;max-width:360px}
 .catalog-links a{display:block;padding:12px;color:var(--ink);background:#fff;border:1px solid #c9c9c6;text-decoration:none;font-size:14px}
 .catalog-links a:hover,.catalog-links a:focus-visible{border-color:var(--ink)}
+/* Required fields and the shared postal contact requirement */
+.cat-input-guide{padding:10px 12px;margin:0 0 18px;border-left:2px solid var(--ink);background:#fff;font-size:13px;line-height:1.65}
+.cat-input-guide strong{font-size:11px;display:block;font-weight:700}
+.cat-field label em,.cat-contact-group legend em{background:var(--ink);color:#fff;font-style:normal;padding:1px 4px;margin-left:5px;letter-spacing:0;font-size:10px}
+.cat-field label em.opt,#cat-phone-field label em{background:none;color:var(--gray)}
+.cat-field label[for="cat-kana"] em{background:none;color:var(--gray)}
+.cat-contact-group{border:0;margin:0;min-width:0;padding:0}
+.cat-contact-group.cat-post-contact{border:1px solid var(--linec);padding:0 12px 12px;margin:0 0 16px;background:#fff}
+.cat-contact-group legend{font-size:13px;padding:0 4px;color:var(--ink)}
+.cat-contact-group p,.cat-field-hint{font-size:12px;color:#454543;line-height:1.7}
+.cat-post-contact p{margin:5px 0 12px}
+.cat-post-contact .cat-field:last-child,#cat-phone-post .cat-field{margin-bottom:0}
+#cat-phone-web:empty,#cat-phone-post:empty{display:none}
+.cat-contact-group [hidden],#f-addr[hidden]{display:none}
 .cat-submit{width:100%;margin-top:10px;padding:17px;background:var(--ink);color:#fff;border:none;font-size:14px;letter-spacing:.26em;cursor:pointer;font-family:inherit;transition:opacity .2s}
 .cat-submit:disabled{opacity:.4;cursor:default}
 .cat-note{margin-top:14px;font-size:11.5px;color:var(--gray);letter-spacing:.06em;font-weight:300;text-align:center;line-height:1.9}
@@ -191,7 +205,6 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
   </div>
 </section>
 
-<p class="cat-lead" id="cat-lead">必須はお名前とメールアドレスだけです。</p>
 <div class="wrap">
   <div class="form-box">
     <div id="cat-app">
@@ -203,20 +216,26 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
             <label><input type="radio" name="recv" value="post" aria-label="郵送で受け取る"><span class="recv-tile"><span class="recv-title"><img src="/img/catalog-post-icon.png" width="20" height="20" alt="">郵送で受け取る</span><span class="recv-status" aria-hidden="true"><i></i><b>選択中</b></span></span></label>
           </div>
         </div>
+        <p class="cat-input-guide" id="cat-lead" aria-live="polite"><strong>入力する項目</strong> <span>お名前・メールアドレス</span></p>
         <div class="cat-field"><label for="cat-name">お名前<em>必須</em></label><input id="cat-name" name="name" required autocomplete="name" placeholder="柴 太郎"></div>
-        <div class="cat-field" id="f-mail"><label for="cat-email">メールアドレス<em class="req">必須</em></label><input id="cat-email" name="email" type="email" required autocomplete="email" placeholder="shiba@example.com" inputmode="email"></div>
+        <div class="cat-field" id="f-addr" hidden>
+          <div class="cat-row2">
+            <div><label for="cat-postal">郵便番号<em>必須</em></label><input id="cat-postal" name="postal" inputmode="numeric" autocomplete="postal-code" placeholder="630-8451"></div>
+            <div><label for="cat-address">ご住所<em>必須</em></label><input id="cat-address" name="address" autocomplete="street-address" aria-describedby="cat-addr-note" placeholder="奈良市北之庄町41-1"></div>
+          </div>
+          <p id="cat-addr-note" class="cat-field-hint">番地・建物名・部屋番号までご記入ください。</p>
+        </div>
+        <fieldset class="cat-contact-group" id="cat-contact-group">
+          <legend id="cat-post-contact-heading" hidden>ご連絡先<em>必須</em></legend>
+          <p id="cat-post-contact-note" hidden>メールアドレスか電話番号の <strong>どちらか一方をご入力ください。</strong></p>
+          <div class="cat-field" id="f-mail"><label for="cat-email">メールアドレス<em class="req">必須</em></label><input id="cat-email" name="email" type="email" required autocomplete="email" placeholder="shiba@example.com" inputmode="email"></div>
+          <div id="cat-phone-post"></div>
+        </fieldset>
         <label class="catalog-copy" id="cat-copy"><input type="checkbox" name="sendReceipt"> 資料のリンクをメールでも受け取る（任意）</label>
         <details class="cat-extra" id="cat-contact-extra"><summary>電話番号・フリガナ（任意）</summary>
-        <div class="cat-field"><label for="cat-phone">お電話番号<em class="req">任意</em></label><input id="cat-phone" name="phone" type="tel" autocomplete="tel" placeholder="090-0000-0000" inputmode="tel"></div>
-        <div class="cat-field"><label for="cat-kana">フリガナ</label><input id="cat-kana" name="kana" autocomplete="off" placeholder="シバ タロウ（任意）"></div>
+          <div id="cat-phone-web"><div class="cat-field" id="cat-phone-field"><label for="cat-phone">お電話番号<em class="req">任意</em></label><input id="cat-phone" name="phone" type="tel" autocomplete="tel" placeholder="090-0000-0000" inputmode="tel"></div></div>
+          <div class="cat-field"><label for="cat-kana">フリガナ<em>任意</em></label><input id="cat-kana" name="kana" autocomplete="off" placeholder="シバ タロウ"></div>
         </details>
-        <div class="cat-field" id="f-addr">
-          <label for="cat-address">ご住所<em class="req">任意</em><span class="addr-hint" style="color:var(--gray);font-size:10px;margin-left:6px">郵送をお選びの場合のお届け先です</span></label>
-          <div class="cat-row2">
-            <input id="cat-postal" aria-label="郵便番号" name="postal" inputmode="numeric" autocomplete="postal-code" placeholder="〒630-8451">
-            <input id="cat-address" name="address" autocomplete="street-address" placeholder="奈良市北之庄町41-1">
-          </div>
-        </div>
         <details class="cat-extra" id="cat-question-extra"><summary>ご質問・ご要望など（任意）</summary>
         <div class="cat-field"><label for="cat-message">ご質問・ご要望</label><textarea id="cat-message" name="message" rows="3" placeholder="例：平屋に興味があります／土地から探しています（任意）"></textarea></div>
         <div class="cat-field">
@@ -279,18 +298,22 @@ function applyRecv(){
   document.querySelector('.cat-submit').textContent=label;
   document.getElementById('cat-go').textContent=label;
   const extra=document.getElementById('cat-contact-extra');
-  extra.querySelector('summary').textContent=mail?'電話番号・フリガナ（任意）':'電話番号・フリガナ';
-  if(!mail)extra.open=true;
+  extra.querySelector('summary').textContent=mail?'電話番号・フリガナ（任意）':'フリガナ（任意）';
   postal.required=addr.required=!mail;
-  // Web閲覧では住所を表示・送信しない。
-  document.getElementById('f-addr').hidden=mail;
-  var lead=document.getElementById('cat-lead');
-  if(lead)lead.textContent=mail?'必須はお名前とメールアドレスだけです。':'郵送は、お名前・郵便番号・ご住所と、電話番号かメールアドレスをご記入ください。';
-  fm.querySelector('.req').textContent=mail?'必須':'どちらか必須';
-  document.querySelector('[name="phone"]').closest('.cat-field').querySelector('.req').textContent=mail?'任意':'どちらか必須';
-  fa.querySelector('.req').textContent=mail?'任意':'必須';
-  email.placeholder=mail?'shiba@example.com':'任意';
-  fa.querySelector('.addr-hint').textContent=mail?'郵送をお選びの場合のお届け先です':'郵便番号を入れると町名まで入ります。番地までご記入ください';
+  fa.hidden=mail;
+  document.querySelector('#cat-lead span').textContent=mail?'お名前・メールアドレス':'お名前・郵便番号・ご住所・ご連絡先';
+  const group=document.getElementById('cat-contact-group');
+  group.classList.toggle('cat-post-contact',!mail);
+  document.getElementById('cat-post-contact-heading').hidden=mail;
+  document.getElementById('cat-post-contact-note').hidden=mail;
+  const phoneField=document.getElementById('cat-phone-field');
+  document.getElementById(mail?'cat-phone-web':'cat-phone-post').appendChild(phoneField);
+  fm.querySelector('.req').hidden=!mail;
+  phoneField.querySelector('.req').hidden=!mail;
+  for(const el of [email,phoneField.querySelector('input')]){
+    if(mail)el.removeAttribute('aria-describedby');
+    else el.setAttribute('aria-describedby','cat-post-contact-note');
+  }
 }
 // 郵便番号を入れたら住所を出す（zipcloud。鍵不要・失敗しても手打ちできる）
 // 前に自動で入れたぶんだけ入れ替える。お客様が書いた番地は消さない。
@@ -325,7 +348,7 @@ document.getElementById('cat-form').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;const btn=f.querySelector('.cat-submit');if(btn.disabled)return;
   // 電話番号を任意にしたので、連絡先がひとつも無いまま送れないようにする
   if(!f.phone.value.trim()&&!f.email.value.trim()){
-    f.email.setCustomValidity('お電話番号かメールアドレスのどちらかをご記入ください');
+    f.email.setCustomValidity('メールアドレスか電話番号のどちらか一方をご入力ください。');
     f.email.reportValidity();
     f.email.setCustomValidity('');
     return;
