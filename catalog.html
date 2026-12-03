@@ -64,6 +64,27 @@ header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify
 .cat-choice input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .cat-choice span{display:inline-block;white-space:nowrap;border:1px solid var(--linec);background:#fff;color:#454543;padding:8px 14px;font-size:12.5px;letter-spacing:.08em;cursor:pointer;transition:all .2s}
 .cat-choice input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+/* Catalog receipt selector: keeps the existing monochrome form controls. */
+.cat-recv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat-recv label{width:100%;min-width:0}
+.cat-recv .recv-tile{display:flex;flex-direction:column;gap:5px;justify-content:center;height:100%;white-space:normal;padding:10px 8px;min-height:58px;letter-spacing:0}
+.cat-recv input:checked+.recv-tile{background:#fff;color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cat-recv input:focus-visible+.recv-tile{outline:2px solid var(--ink);outline-offset:2px}
+.cat-recv .recv-tile span{padding:0;border:none;background:transparent;white-space:normal;letter-spacing:0;color:inherit}
+.cat-recv .recv-title{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.4;font-weight:500}
+.cat-recv .recv-title img{width:19px;height:19px;flex:0 0 19px}
+.cat-recv input:checked+.recv-tile .recv-title{font-weight:700}
+.cat-recv .recv-status{display:flex;gap:4px;align-items:center;margin-left:23px;font-size:10px;line-height:1.15}
+.recv-status i{display:inline-grid;place-items:center;width:12px;height:12px;border:1px solid #81817e;border-radius:50%;flex:none}
+.recv-status b{visibility:hidden;font-weight:500}
+.cat-recv input:checked+.recv-tile .recv-status i{background:var(--ink);border-color:var(--ink);color:#fff}
+.cat-recv input:checked+.recv-tile .recv-status i:before{content:"✓";font:9px/1 sans-serif}
+.cat-recv input:checked+.recv-tile .recv-status b{visibility:visible}
+.catalog-copy{display:flex;gap:6px;align-items:center;font-size:12px;margin:-6px 0 20px;color:#454543}
+.catalog-copy[hidden]{display:none}
+.catalog-links{display:grid;gap:8px;margin:18px auto 0;max-width:360px}
+.catalog-links a{display:block;padding:12px;color:var(--ink);background:#fff;border:1px solid #c9c9c6;text-decoration:none;font-size:14px}
+.catalog-links a:hover,.catalog-links a:focus-visible{border-color:var(--ink)}
 .cat-submit{width:100%;margin-top:10px;padding:17px;background:var(--ink);color:#fff;border:none;font-size:14px;letter-spacing:.26em;cursor:pointer;font-family:inherit;transition:opacity .2s}
 .cat-submit:disabled{opacity:.4;cursor:default}
 .cat-note{margin-top:14px;font-size:11.5px;color:var(--gray);letter-spacing:.06em;font-weight:300;text-align:center;line-height:1.9}
@@ -104,7 +125,7 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
    "@id": "https://www.shibasun.jp/catalog#webpage",
    "url": "https://www.shibasun.jp/catalog",
    "name": "カタログ資料請求（無料）｜シバサンホーム",
-   "description": "商品・価格・施工写真・性能をまとめた資料を無料でお届け。メールか郵送を選べる。",
+   "description": "商品・価格・施工写真・性能をまとめた資料を無料でお届け。Webでの閲覧か冊子の郵送を選べる。",
    "inLanguage": "ja",
    "isPartOf": {
     "@id": "https://www.shibasun.jp/#website"
@@ -151,7 +172,7 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
 <div class="whead">
   <div class="en">Catalog</div>
   <h1>カタログ資料請求</h1>
-  <p><span class="nb">価格・施工写真・性能</span>をまとめた資料を、<b>無料</b>でお届けします。<br>メールか郵送をお選びいただけます。</p>
+  <p><span class="nb">価格・施工写真・性能</span>をまとめた資料を、<b>無料</b>でお届けします。<br>Webですぐご覧いただくか、冊子を郵送でお受け取りいただけます。</p>
 </div>
 
 <section class="catalog-preview catalog-preview--form" id="catalog-preview" data-inquiry-location="catalog_preview" aria-label="無料のカタログ資料">
@@ -165,7 +186,7 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
       <p class="catalog-preview__intro">施工写真で<span class="nb">好みのデザイン</span>を探し、価格や性能を確認できます。</p>
       <ul class="catalog-preview__list"><li>商品ごとの価格の目安</li><li>外観・LDK・キッチンの施工写真</li><li>耐震・断熱性能の考え方</li></ul>
       <a class="catalog-preview__button" href="#cat-form">無料で資料を請求する</a>
-      <p class="catalog-preview__note">メールでの受け取りは、<span class="nb">お名前とメールアドレスだけ。</span><br>画像を押すと、実際のページを拡大できます。</p>
+      <p class="catalog-preview__note">Webなら、<span class="nb">送信後すぐに資料をご覧いただけます。</span><br>画像を押すと、実際のページを拡大できます。</p>
     </div>
   </div>
 </section>
@@ -176,14 +197,15 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
     <div id="cat-app">
       <form id="cat-form">
         <div class="cat-field">
-          <label>資料の受け取り方<em>必須</em></label>
-          <div class="cat-choice cat-recv">
-            <label><input type="radio" name="recv" value="メール" checked><span>メールで受け取る</span></label>
-            <label><input type="radio" name="recv" value="郵送"><span>郵送で受け取る</span></label>
+          <label id="cat-recv-label">資料の受け取り方<em>必須</em></label>
+          <div class="cat-choice cat-recv" role="radiogroup" aria-labelledby="cat-recv-label">
+            <label><input type="radio" name="recv" value="web" checked aria-label="Webですぐ見る"><span class="recv-tile"><span class="recv-title"><img src="/img/catalog-web-icon.png" width="20" height="20" alt="">Webですぐ見る</span><span class="recv-status" aria-hidden="true"><i></i><b>選択中</b></span></span></label>
+            <label><input type="radio" name="recv" value="post" aria-label="郵送で受け取る"><span class="recv-tile"><span class="recv-title"><img src="/img/catalog-post-icon.png" width="20" height="20" alt="">郵送で受け取る</span><span class="recv-status" aria-hidden="true"><i></i><b>選択中</b></span></span></label>
           </div>
         </div>
         <div class="cat-field"><label for="cat-name">お名前<em>必須</em></label><input id="cat-name" name="name" required autocomplete="name" placeholder="柴 太郎"></div>
         <div class="cat-field" id="f-mail"><label for="cat-email">メールアドレス<em class="req">必須</em></label><input id="cat-email" name="email" type="email" required autocomplete="email" placeholder="shiba@example.com" inputmode="email"></div>
+        <label class="catalog-copy" id="cat-copy"><input type="checkbox" name="sendReceipt"> 資料のリンクをメールでも受け取る（任意）</label>
         <details class="cat-extra" id="cat-contact-extra"><summary>電話番号・フリガナ（任意）</summary>
         <div class="cat-field"><label for="cat-phone">お電話番号<em class="req">任意</em></label><input id="cat-phone" name="phone" type="tel" autocomplete="tel" placeholder="090-0000-0000" inputmode="tel"></div>
         <div class="cat-field"><label for="cat-kana">フリガナ</label><input id="cat-kana" name="kana" autocomplete="off" placeholder="シバ タロウ（任意）"></div>
@@ -216,7 +238,7 @@ footer .copy{opacity:.5;margin-top:12px;font-family:'Jost',sans-serif;letter-spa
         </details>
         <p class="form-error" id="cat-error" role="alert" hidden><span class="error-detail">送信できませんでした。入力内容は残っています。</span><br>もう一度お試しいただくか、<a href="https://lin.ee/ueeBddk" target="_blank" rel="noopener">LINEでご相談ください</a>。</p>
       <button class="cat-submit" type="submit">無料で資料を請求する</button>
-        <p class="cat-note">いただいた情報は資料送付・ご連絡に使用します。<span class="nb">広告効果</span>の確認のため、流入経路も記録します。</p>
+        <p class="cat-note">いただいた情報は資料のご案内・ご連絡に使用します。資料リンクの閲覧も記録します。<span class="nb">広告効果</span>の確認のため、流入経路も記録します。</p>
       </form>
     </div>
   </div>
@@ -239,25 +261,28 @@ const SHIBAGRAM_API='https://shibagram.onrender.com';
 const catApp=document.getElementById('cat-app');
 
 // 受け取り方で必須を入れ替える。
-// 郵送しか選べないと、住所（番地まで）が資料請求の壁になっていた。
-// 2026-09-03に「SUUMOは郵送せずメールで資料を渡す」と決めたので、HPも同じ扱いにする。
+// Webは完了画面で即時提供。郵送にのみ送付先が必要。
 function catTrack(step){if(window.gtag)window.gtag('event','catalog_'+step,{page_path:'/catalog'});}
 let catStarted=false;
 function recvNow(){
   var r=document.querySelector('input[name="recv"]:checked');
-  return r?r.value:'メール';
+  return r?r.value:'web';
 }
 function applyRecv(){
-  var mail=recvNow()==='メール';
+  var mail=recvNow()==='web';
   var fm=document.getElementById('f-mail'), fa=document.getElementById('f-addr');
   var email=document.querySelector('[name="email"]');
   var postal=document.querySelector('[name="postal"]'), addr=document.querySelector('[name="address"]');
   email.required=mail;
+  document.getElementById('cat-copy').hidden=!mail;
+  var label=mail?'資料をすぐ見る':'郵送を申し込む';
+  document.querySelector('.cat-submit').textContent=label;
+  document.getElementById('cat-go').textContent=label;
   const extra=document.getElementById('cat-contact-extra');
   extra.querySelector('summary').textContent=mail?'電話番号・フリガナ（任意）':'電話番号・フリガナ';
   if(!mail)extra.open=true;
   postal.required=addr.required=!mail;
-  // メールで受け取る人に住所は要らない。出したままだと欄が2つ多くなって長くなる
+  // Web閲覧では住所を表示・送信しない。
   document.getElementById('f-addr').hidden=mail;
   var lead=document.getElementById('cat-lead');
   if(lead)lead.textContent=mail?'必須はお名前とメールアドレスだけです。':'郵送は、お名前・郵便番号・ご住所と、電話番号かメールアドレスをご記入ください。';
@@ -312,25 +337,49 @@ document.getElementById('cat-form').addEventListener('submit',async e=>{
   btn.disabled=true;btn.textContent='送信中…';
   const sticky=document.getElementById('cat-go');if(sticky){sticky.disabled=true;sticky.textContent='送信中…';}
   const known=f.known&&f.known.value?{value:f.known.value}:null;
-  const payload={customerName:f.name.value.trim(),customerKana:f.kana.value.trim()||undefined,customerPhone:f.phone.value.trim(),customerEmail:f.email.value.trim()||undefined,postalCode:f.postal.value.trim()||undefined,address:f.address.value.trim()||undefined,knownChannel:known?known.value:undefined,message:(function(){var m=f.message.value.trim();return '【受け取り方】'+submittedRecv+(m?'\n'+m:'')})()};
+  const payload={deliveryMode:submittedRecv,sendReceipt:submittedRecv==='web'&&f.sendReceipt.checked,customerName:f.name.value.trim(),customerKana:f.kana.value.trim()||undefined,customerPhone:f.phone.value.trim(),customerEmail:f.email.value.trim()||undefined,postalCode:submittedRecv==='post'?f.postal.value.trim()||undefined:undefined,address:submittedRecv==='post'?f.address.value.trim()||undefined:undefined,knownChannel:known?known.value:undefined,message:(function(){var m=f.message.value.trim();return m||undefined})()};
   payload.attribution=window.SHIBASUN_ATTRIBUTION?window.SHIBASUN_ATTRIBUTION.get():null;
   try{
     const r=await fetch(SHIBAGRAM_API+'/api/public/catalog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const data=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(data.error||'送信に失敗しました');
+    if(!r.ok||!data.ok||data.deliveryMode!==submittedRecv)throw new Error(data.error||'送信結果を確認できませんでした');
     if(window.gtag)window.gtag('event','generate_lead',{method:'catalog'});
-    catApp.innerHTML=`<div class="cat-done"><div class="mark">Thank you</div><h3>資料請求<span class="nb">ありがとうございます</span></h3><p>${submittedRecv==='メール'?'メールで資料のご案内をお送りします。<br>迷惑メールフォルダもご確認ください。':'ご記入のご住所へ資料をお送りします。'}</p>`
+    catApp.innerHTML=`<div class="cat-done"><div class="mark">Thank you</div><h3>資料請求<span class="nb">ありがとうございます</span></h3><p>${submittedRecv==='web'?'以下から資料をすぐにご覧いただけます。':'ご記入のご住所へ冊子をお送りします。お届けを待つ間もWeb資料をご覧いただけます。'}</p>`
+      + `<div class="catalog-links"><a id="catalog-web-link" href="/shiryo" target="_blank" rel="noopener noreferrer">5分でわかるシバサンホームを見る</a><a id="catalog-pdf-link" href="https://shibagram.onrender.com/docs/shibasun-catalog-2026.pdf" target="_blank" rel="noopener noreferrer">カタログPDFを開く</a></div>`
       + `<div class="done-next"><p class="done-lead">資料を見て、気になったことを一緒に整理しませんか。</p><p class="done-note">土地と建物を合わせた予算、候補地に合う間取りなど、<span class="nb">ご家族の状況</span>に合わせてお話しします。土地が決まる前でもご相談いただけます。</p>`
       + `<a class="done-cta" href="/reserve" data-go="reserve"><span class="nb">無料相談の希望日時を選ぶ</span></a>`
       + `<p class="done-note">相談は無料。来店・オンラインをお選びいただけます。</p></div></div>`;
+    if(typeof data.catalogUrl==='string'){
+      try {
+        const u=new URL(data.catalogUrl);
+        if(u.origin===SHIBAGRAM_API&&u.pathname==='/api/public/catalog-view'){
+          const link=document.getElementById('catalog-web-link');
+          const token=u.searchParams.get('t');
+          if(token){
+            link.href=u.href;
+            link.addEventListener('click',function(event){
+              if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+              event.preventDefault();
+              const post=document.createElement('form');
+              post.method='post';post.action=u.origin+u.pathname;post.target='_blank';
+              post.setAttribute('rel','noopener');
+              const field=document.createElement('input');
+              field.type='hidden';field.name='t';field.value=token;
+              post.append(field);document.body.append(post);post.submit();post.remove();
+            });
+          }
+        }
+      } catch (_) {}
+    }
+    document.getElementById('catalog-web-link').addEventListener('click',()=>catTrack('material_web_click'));
+    document.getElementById('catalog-pdf-link').addEventListener('click',()=>catTrack('material_pdf_click'));
     // 完了画面からの来店予約はGA4で追える（フォームの手前には出さない＝出口を作らない）
     var bar=document.getElementById('cat-bar'); if(bar)bar.classList.add('done');
     var dc=catApp.querySelector('.done-cta');
     if(dc)dc.addEventListener('click',function(){if(window.gtag)window.gtag('event','catalog_done_reserve')});
   }catch(err){
     catTrack('submit_error');recvControls.forEach(el=>el.disabled=false);
-    btn.disabled=false;btn.textContent='無料で資料を請求する';
-    if(sticky){sticky.disabled=false;sticky.textContent='無料で資料を請求する';}
+    btn.disabled=false;if(sticky)sticky.disabled=false;applyRecv();
     const notice=f.querySelector('.form-error');notice.hidden=false;
     notice.querySelector('.error-detail').textContent=(/[\u3040-\u30ff\u3400-\u9fff]/.test(err.message)?err.message:'送信できませんでした。')+' 入力内容は残っています。';
   }
