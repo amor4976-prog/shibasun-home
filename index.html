@@ -1841,7 +1841,7 @@ function rsvTrack(step,detail={}){
   if(detail.load_reason){
     const safe=value=>String(value||'none').replace(/[^a-z0-9_]/gi,'_').slice(0,48);
     data.event_category='booking_load';
-    data.event_label=[safe(detail.load_reason),'http_'+(Number(detail.http_status)||0),safe(detail.server_code),safe(detail.load_context)].join('|');
+    data.event_label=[safe(detail.load_reason),'http_'+(Number(detail.http_status)||0),safe(detail.server_code),safe(detail.load_context),safe(detail.load_route)].join('|');
   }
   window.gtag('event','reserve_'+step,data);
 }
@@ -2062,11 +2062,13 @@ function rsvFallback(){
   if(!rsvHasSnapshot&&!document.getElementById('rsv-form')){rsvApp.classList.add('short');rsvApp.replaceChildren();}
   rsvLoadNotice('error','空き状況を表示できませんでした。希望日時を送っていただければ、こちらからご連絡します。');
 }
-async function rsvFetchSlots(){
+async function rsvFetchSlots(attempt=1){
+  // Keep two attempts total: same-origin first, direct API as an independent fallback.
+  const endpoint=(attempt===1?'':SHIBAGRAM_API)+'/api/public/slots?type=visit&includeFull=1';
   const controller=typeof AbortController==='function'?new AbortController():null;
   let timer;
   try{
-    const request=(async()=>{const r=await fetch(SHIBAGRAM_API+'/api/public/slots?type=visit&includeFull=1',{cache:'no-store',...(controller?{signal:controller.signal}:{})});
+    const request=(async()=>{const r=await fetch(endpoint,{cache:'no-store',...(controller?{signal:controller.signal}:{})});
       if(!r.ok){const e=new Error('slots_http');e.kind='http';e.status=r.status;e.serverCode=r.headers.get('X-Booking-Error')||'unknown';e.requestId=r.headers.get('X-Request-Id')||'';throw e;}
       let data;try{data=await r.json();}catch{const e=new Error('slots_json');e.kind='invalid_json';throw e;}
       if(!data||!Array.isArray(data.slots)||data.slots.some(s=>!s||typeof s.id!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!/^\d{2}:\d{2}$/.test(s.startTime)||!/^\d{2}:\d{2}$/.test(s.endTime)||!['open','full'].includes(s.status))){const e=new Error('slots_invalid');e.kind='invalid_data';throw e;}return data.slots;
@@ -2085,8 +2087,8 @@ async function rsvLoad(){
   try{
     let slots;
     for(attempts=1;attempts<=2;attempts++){
-      try{slots=await rsvFetchSlots();break;}
-      catch(e){lastError=e;rsvTrackOnce('slots_error',{load_reason:e.kind||'network',http_status:e.status||0,server_code:e.serverCode||'',load_context:rsvHasSnapshot?'refresh':'initial',attempt:attempts});if(attempts===2)throw e;if(rsvSubmitting||rsvDone)return;rsvTrack('slots_retry');await new Promise(resolve=>setTimeout(resolve,500));}
+      try{slots=await rsvFetchSlots(attempts);break;}
+      catch(e){lastError=e;rsvTrackOnce('slots_error',{load_reason:e.kind||'network',http_status:e.status||0,server_code:e.serverCode||'',load_context:rsvHasSnapshot?'refresh':'initial',attempt:attempts,load_route:attempts===1?'same_origin':'direct'});if(attempts===2)throw e;if(rsvSubmitting||rsvDone)return;rsvTrack('slots_retry');await new Promise(resolve=>setTimeout(resolve,500));}
     }
     if(rsvSubmitting||rsvDone)return;
     rsvSlots=slots;rsvHasSnapshot=true;rsvApp.classList.remove('short');
