@@ -7,8 +7,9 @@ export async function onRequest({ request }) {
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const upstream = await fetch(UPSTREAM, {
-      headers: { Accept: 'application/json' }, cache: 'no-store', redirect: 'error', signal: controller.signal,
+      headers: { Accept: 'application/json' }, cache: 'no-store', redirect: 'manual', signal: controller.signal,
     });
+    if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream_redirect');
     for (const key of ['X-Booking-Error', 'X-Request-Id', 'Retry-After', 'Server-Timing']) {
       const value = upstream.headers.get(key);
       if (value) headers[key] = value;
