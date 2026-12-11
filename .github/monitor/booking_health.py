@@ -11,6 +11,8 @@ import urllib.request
 BASE = 'https://www.shibasun.jp'
 TARGETS = [BASE + '/', BASE + '/reserve', BASE + '/booking-flow.js',
            BASE + '/booking-flow.css',
+           BASE + '/api/public/slots?type=visit&includeFull=1',
+           'https://shibagram.onrender.com/api/public/booking-health',
            'https://shibagram.onrender.com/api/public/slots?type=visit&includeFull=1']
 STATE_TITLE = '【要確認】予約画面・空き枠の読み込みに異常 [booking-health]'
 OWNER = 'amor4976-prog'
@@ -27,7 +29,13 @@ def probe(url):
                 text = data.decode('utf-8')
                 result['status'] = response.status
                 result['ok'] = response.status == 200
-                if '/api/public/slots' in url:
+                if '/api/public/booking-health' in url:
+                    heartbeat = json.loads(text)
+                    checked = datetime.datetime.fromisoformat(heartbeat.get('checkedAt', '').replace('Z', '+00:00'))
+                    age = (datetime.datetime.now(datetime.timezone.utc) - checked).total_seconds()
+                    result['ok'] = result['ok'] and heartbeat.get('fresh') is True and heartbeat.get('healthy') is True and 0 <= age < 14400
+                    result['checked_at'] = heartbeat.get('checkedAt')
+                elif '/api/public/slots' in url:
                     slots = json.loads(text).get('slots')
                     result['ok'] = result['ok'] and isinstance(slots, list)
                     if result['ok']:
@@ -36,8 +44,11 @@ def probe(url):
                             for s in slots)
                         result['slot_count'] = len(slots)
                         result['open_count'] = sum(s.get('status') == 'open' for s in slots)
-                    result['ok'] = result['ok'] and response.headers.get(
-                        'Access-Control-Allow-Origin') in ('*', BASE)
+                    if url.startswith(BASE):
+                        result['ok'] = result['ok'] and response.headers.get('X-Booking-Route') == 'same-origin-v1'
+                    else:
+                        result['ok'] = result['ok'] and response.headers.get(
+                            'Access-Control-Allow-Origin') in ('*', BASE)
                 elif url in (BASE + '/', BASE + '/reserve'):
                     result['ok'] = result['ok'] and all(marker in text for marker in
                         ('id="rsv-app"', 'async function rsvLoad()', 'id="kouho"'))
@@ -73,7 +84,7 @@ def transition(previous, signature):
 
 
 def main():
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
         results = list(pool.map(probe, TARGETS))
     failed = [item for item in results if not item['ok']]
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat()
